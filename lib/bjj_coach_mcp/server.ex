@@ -33,12 +33,16 @@ defmodule BJJCoachMCP.Server do
 
   require Logger
 
+  alias Anubis.Server.Response
+
   @impl true
   def init(_client_info, frame) do
     provider_positions = Application.get_env(:bjjcoach_mcp_server, :position_provider)
     provider_videos = Application.get_env(:bjjcoach_mcp_server, :video_provider)
 
-    Logger.info("BJJ Coach MCP Server initializing with providers: #{inspect(provider_positions)}, #{inspect(provider_videos)}")
+    Logger.info(
+      "BJJ Coach MCP Server initializing with providers: #{inspect(provider_positions)}, #{inspect(provider_videos)}"
+    )
 
     {:ok,
      frame
@@ -47,23 +51,30 @@ defmodule BJJCoachMCP.Server do
      |> register_tool(
        "search_positions",
        input_schema: %{
-         query: {:required, :string, description: "Search term for BJJ positions (e.g., 'butterfly', 'guard')"}
+         query:
+           {:required, :string,
+            description: "Search term for BJJ positions (e.g., 'butterfly', 'guard')"}
        },
-       description: "Search for BJJ positions by name. Returns a list of positions matching the search term."
+       description:
+         "Search for BJJ positions by name. Returns a list of positions matching the search term."
      )
      |> register_tool(
        "get_position_metadata",
        input_schema: %{
-         id: {:required, :string, description: "Position ID (e.g., 'butterfly_guard', 'closed_guard')"}
+         id:
+           {:required, :string,
+            description: "Position ID (e.g., 'butterfly_guard', 'closed_guard')"}
        },
-       description: "Get detailed metadata for a specific BJJ position, including category, synonyms, and description."
+       description:
+         "Get detailed metadata for a specific BJJ position, including category, synonyms, and description."
      )
      |> register_tool(
        "search_videos_for_position",
        input_schema: %{
          position_id: {:required, :string, description: "Position ID to search videos for"}
        },
-       description: "Find instructional videos related to a specific BJJ position. Returns video title, URL, instructor, and difficulty level."
+       description:
+         "Find instructional videos related to a specific BJJ position. Returns video title, URL, instructor, and difficulty level."
      )}
   end
 
@@ -79,7 +90,8 @@ defmodule BJJCoachMCP.Server do
 
     Logger.debug("Found #{length(result)} positions")
 
-    {:reply, result, frame}
+    response = Response.tool() |> Response.json(result)
+    {:reply, response, frame}
   end
 
   @impl true
@@ -90,7 +102,8 @@ defmodule BJJCoachMCP.Server do
 
     result = provider.get_position_metadata(id)
 
-    {:reply, result, frame}
+    response = Response.tool() |> Response.json(result)
+    {:reply, response, frame}
   end
 
   @impl true
@@ -103,6 +116,7 @@ defmodule BJJCoachMCP.Server do
 
     Logger.debug("Found #{length(result)} videos")
 
-    {:reply, result, frame}
+    response = Response.tool() |> Response.json(result)
+    {:reply, response, frame}
   end
 end
